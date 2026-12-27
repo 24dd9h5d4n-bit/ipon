@@ -14,7 +14,8 @@ function render(){
  Object.assign(document.documentElement.dataset,{mode:S.mode,accent:S.accent});
  $('saved').textContent=peso(s);$('fill').style.width=Math.min(p,100)+'%';
  $('pct').textContent=s>=S.target?'🎉 Target reached!':(Math.floor(p*10)/10)+'% of target';
- $('stats').replaceChildren(...[['Target',peso(S.target)],['Remaining',peso(Math.max(0,S.target-s))],['Completed',c+'/365'],['Numbers left',365-c],['Unchecked value',peso(TOTAL-s)]].map(([k,v])=>{const d=el('div',k);d.append(el('b',v));return d}));
+ const now=today(),from=now<'2027-01-01'?'2027-01-01':now,days=Math.max(0,(Date.parse('2027-12-31')-Date.parse(from))/864e5+1),day=days?Math.ceil(Math.max(0,S.target-s)/days):0,when=now<'2027-01-01'?' from Jan 1':'';
+ $('stats').replaceChildren(...[['Save per day'+when,days?peso(day):'Ended'],['Save per week'+when,days?peso(Math.min(day*7,Math.max(0,S.target-s))):'Ended'],['Target',peso(S.target)],['Remaining',peso(Math.max(0,S.target-s))],['Completed',c+'/365'],['Numbers left',365-c],['Unchecked value',peso(TOTAL-s)]].map(([k,v])=>{const d=el('div',k);d.append(el('b',v));return d}));
  const q=+$('q').value;
  for(const b of $('board').children){const n=+b.textContent,done=n in S.entries;
   b.className=(done?'done':'')+(n===sel?' sel':'');b.setAttribute('aria-pressed',done);
@@ -24,7 +25,7 @@ function render(){
  if(!list.length)$('history').textContent='No savings yet. Tap any box to start.';
  $('target').value=S.target;$('mode').value=S.mode;$('accent').value=S.accent;
  $('last').textContent='Last backup: '+(S.backup||'never')}
-function open(n){sel=n;const e=S.entries[n];$('dt').textContent=(e?'Edit ':'Save ')+peso(n);$('dd').value=e?e.d:today();$('dn').value=e?e.note:'';$('ok').textContent=e?'Save changes':'Mark saved';$('undo').hidden=!e;render();$('dlg').showModal()}
+function open(n){sel=n;const e=S.entries[n];$('dt').textContent=(e?'Edit ':'Save ')+peso(n);$('dd').value=e?e.d:today();$('dn').value=e?e.note:'';$('ok').textContent=e?'Save changes':'Mark saved';$('undo').hidden=!e;$('dd').parentElement.hidden=!e;render();$('dlg').showModal()}
 $('dlg').onclose=()=>{sel=0;render()};
 $('no').onclick=()=>$('dlg').close();
 $('ok').onclick=()=>{const old=S.entries[sel];S.entries[sel]={d:$('dd').value||today(),note:$('dn').value.trim(),t:old?old.t:Date.now()};save();toast(old?'Changes saved':'Ayos! '+peso(sel)+' added');$('dlg').close()};
